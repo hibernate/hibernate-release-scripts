@@ -46,7 +46,7 @@ while getopts 'dh-:' opt; do
     echo "DRY RUN: will not push/deploy/publish anything."
     PUSH_CHANGES=false
     function exec_or_dry_run() {
-      echo "DRY RUN; would have executed:" "${@}"
+      echo "DRY RUN: would update Jira for $PROJECT release $RELEASE_VERSION"
     }
     ;;
   *)

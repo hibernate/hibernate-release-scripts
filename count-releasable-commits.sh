@@ -38,7 +38,8 @@ else
 fi
 
 
-LAST_RELEASE_COMMIT=$(git log --max-count=1 --author=Hibernate-CI --format='%H')
+# The release email is stable across projects even when the CI display name changes.
+LAST_RELEASE_COMMIT=$(git log --max-count=1 --author='<ci@hibernate\.org>' --format='%H')
 log "Last release-related commit: ${LAST_RELEASE_COMMIT}."
 if [ -z "$LAST_RELEASE_COMMIT" ]
 then

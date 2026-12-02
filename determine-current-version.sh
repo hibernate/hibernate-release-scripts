@@ -1,27 +1,26 @@
 #!/usr/bin/env -S bash -e
 
-SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
+PROJECT=${1:?Missing project}
+REF=${2:-HEAD}
+WORKSPACE=${WORKSPACE:-.}
+set -o pipefail
+source "$(dirname "$(realpath "$0")")/utils.sh"
+cd "$WORKSPACE"
 
-PROJECT=$1
-WORKSPACE=${WORKSPACE:-'.'}
-
-if [ -z "$PROJECT" ]; then
-	echo "ERROR: Project not supplied"
-	exit 1
+# The publisher checks both the release tag and the next-development commit.
+# Read each revision directly from Git: running Gradle or Maven here would execute
+# project build logic on a runner with access to publishing credentials.
+file=$(project_version_file "$REF")
+read_version() {
+  case "$file" in
+    version.txt) cat ;;
+    gradle/version.properties) sed -nE 's/^(hibernateVersion|projectVersion)=//p' ;;
+    gradle.properties) sed -n 's/^version=//p' ;;
+    pom.xml) yq -p xml -er '.project.version // .project.parent.version' ;;
+  esac
+}
+if ! version=$(git show "$REF:$file" | read_version) || ! [[ "$version" =~ ^[^[:space:]]+$ ]]; then
+  echo "Expected one nonempty version in $PROJECT at $REF:$file" >&2
+  exit 1
 fi
-
-if [ "$PROJECT" == "orm" ]; then
-	grep hibernateVersion $WORKSPACE/gradle/version.properties|cut -d'=' -f2
-elif [ "$PROJECT" == "reactive" ]; then
-	# For example, if `version.properties` contains `projectVersion=2.4.5-SNAPSHOT`, it returns `2.4.5-SNAPSHOT`
-	grep projectVersion $WORKSPACE/gradle/version.properties|cut -d'=' -f2
-elif [ "$PROJECT" == "models" ] || [ "$PROJECT" == "accessor" ] || [ "$PROJECT" == "migration-recipes" ]; then
-	cat $WORKSPACE/version.txt
-elif [ -f './gradlew' ]; then
-	# Gradle-based build
-	grep hibernateVersion $WORKSPACE/gradle/version.properties|cut -d'=' -f2
-else
-	# Maven-based build
-
-	mvn -f $WORKSPACE/pom.xml org.apache.maven.plugins:maven-help-plugin:evaluate -Dexpression=project.version -q -DforceStdout
-fi
+printf '%s\n' "$version"

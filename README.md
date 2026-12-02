@@ -1,11 +1,5 @@
-# hibernate-release-scripts
-Release scripts for Hibernate projects
+# Hibernate release scripts
 
-These release scripts are used by our Jenkins release jobs.
+The Hibernate publishing workflows use these scripts to prepare and publish project releases and snapshots.
 
-The release job that uses these scripts, has to checkout them as follows: 
-```groovy
-dir('.release/scripts') {
-    sh 'git clone https://github.com/hibernate/hibernate-release-scripts.git .'
-}
-```
+To start a publication, use the [release command form](https://github.com/hibernate/.github/issues/new?template=release-command.yml). The [publishing guide](https://github.com/hibernate/.github/blob/main/MAINTAINERS.md#publishing-hibernate-projects) covers access, retries, and scheduled publishing.
