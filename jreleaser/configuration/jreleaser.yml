@@ -42,13 +42,9 @@ deploy:
 hooks:
   script:
     before:
-      # Note that this hook is only applicable for the "release" event when we want to push all our local changes to remote (GitHub)
-      #  before JReleaser creates the changelog and tags.
+      # Deploy runs before Release. Push the prepared refs before creating the GitHub release.
       - continueOnError: false
-        # This condition prevents the hook from running if we haven't passed the branch to it:
-        condition: '"{{ currentBranch }}" != "" && "{{ isDryRun }}" != true'
-        verbose: true
         shell: SH
-        run: 'git push --atomic --follow-tags origin HEAD:{{currentBranch}}'
         filter:
           includes: ['release']
+        run: '"$RELEASE_PUSH_SCRIPT" "$RELEASE_PUSH_BRANCH" "$RELEASE_PUSH_TAG" "$RELEASE_BASE_SHA" "$RELEASE_PUSH_DRY_RUN"'

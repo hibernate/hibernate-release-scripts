@@ -1,0 +1,9 @@
+// Stage Maven publications locally on the build runner, without Central credentials.
+allprojects {
+    pluginManager.withPlugin("maven-publish") {
+        publishing.repositories.maven {
+            name = "localStaging"
+            url = uri(System.getenv("MAVEN_STAGING_DIRECTORY"))
+        }
+    }
+}

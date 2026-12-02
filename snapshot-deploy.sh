@@ -1,6 +1,5 @@
 #!/usr/bin/env -S bash -e
 
-WORKSPACE="${WORKSPACE:-'.'}"
 SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
 
 PROJECT="$1"
@@ -21,12 +20,14 @@ if ! [[ $VERSION =~ ^.+-SNAPSHOT$ ]]; then
 	exit 1
 fi
 
-if [ "$PROJECT" == "search" ] || [ "$PROJECT" == "validator" ] || [ "$PROJECT" == "tools" ] || [ "$PROJECT" == "localcache" ] || [[ $PROJECT =~ ^infra-.+ ]]; then
-  ./mvnw -Pci-build -DskipTests=true -DskipITs clean deploy
-elif [ "$PROJECT" == "orm" ] || [ "$PROJECT" == "nosql" ] || [ "$PROJECT" == "reactive" ] || [ "$PROJECT" == "models" ] || [ "$PROJECT" == "accessor" ]; then
-  ./gradlew clean publishAllPublicationsToSnapshotsRepository -x test --no-scan --no-daemon --no-build-cache --stacktrace
+: "${SNAPSHOT_STAGING_DIRECTORY:?Missing snapshot staging directory}"
+if [ -f ./gradlew ]; then
+  MAVEN_STAGING_DIRECTORY="$SNAPSHOT_STAGING_DIRECTORY" ./gradlew --init-script "$SCRIPTS_DIR/stage-publications.gradle" clean publishAllPublicationsToLocalStagingRepository \
+    -x test --no-scan --no-daemon --no-build-cache --stacktrace
+elif [ -f ./mvnw ]; then
+  ./mvnw "-Dcentral.snapshots.repo.url=file://$SNAPSHOT_STAGING_DIRECTORY" \
+    -Pci-build -DskipTests=true -DskipITs clean deploy
 else
-  echo "ERROR: Unknown project name $PROJECT"
-  usage
+  echo "ERROR: No Gradle or Maven wrapper found in $PWD for $PROJECT" >&2
   exit 1
 fi

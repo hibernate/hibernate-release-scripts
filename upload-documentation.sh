@@ -86,7 +86,7 @@ fi
 
 if [ ! -v DOCUMENTATION_DIRECTORY ]; then
   echo "No documentation was found for the $PROJECT in any of the expected locations."
-  if [ REQUIRES_DOCUMENTATION -eq 1 ]; then
+  if [ "$REQUIRES_DOCUMENTATION" -eq 1 ]; then
     echo "Project $PROJECT requires documentation to be published. Failing the build..."
     exit 1
   fi
@@ -110,7 +110,7 @@ done
 function version_gt() {
   test "$(echo "$@" | tr " " "\n" | sort -V | head -n 1)" != "$1";
 }
-PUBLISH_SERVER="in.relation.to"
+PUBLISH_SERVER="ssh.websites.hibernate.org"
 PUBLISH_SERVER_DIRECTORY="/var/www/docs.hibernate.org/"
 PUBLISH_SERVER_HTTP_ADDRESS="https://docs.hibernate.org/"
 

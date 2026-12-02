@@ -3,14 +3,8 @@
 # Default to a well-known CI environment variable
 BRANCH="$BRANCH_NAME"
 
-while getopts 'djv:b:' opt; do
+while getopts 'v:b:' opt; do
   case "$opt" in
-  d)
-    DRY_RUN=true
-    ;;
-  j)
-    USE_JRELEASER_RELEASE=true
-    ;;
   b)
     BRANCH="$OPTARG"
     ;;
@@ -18,7 +12,7 @@ while getopts 'djv:b:' opt; do
     DEVELOPMENT_VERSION="$OPTARG"
     ;;
   \?)
-    usage
+    echo "Usage: $0 [-b branch] [-v development-version] project release-version [inherited-version]" >&2
     exit 1
     ;;
   esac
@@ -67,13 +61,15 @@ pushd $WORKSPACE
 git config --local user.name "Hibernate CI"
 git config --local user.email "ci@hibernate.org"
 
-# Make sure we aren't in a detached state, as otherwise JReleaser may get confused...
-git checkout "$BRANCH"
-git pull origin "$BRANCH"
+# Prepare the selected revision. Pulling here would silently change the release inputs.
+: "${RELEASE_BASE_SHA:?Missing selected project commit}"
+if [ "$(git branch --show-current)" != "$BRANCH" ] || ! git merge-base --is-ancestor "$RELEASE_BASE_SHA" HEAD; then
+  echo "ERROR: Preparation must start on $BRANCH at $RELEASE_BASE_SHA" >&2
+  exit 1
+fi
 # we fetch the tags so that JReleaser can find the "previous" one
 git fetch --tags
 
-"$SCRIPTS_DIR/validate-credentials.sh" $PROJECT
 if [ -f "$WORKSPACE/README.md" ]; then
   "$SCRIPTS_DIR/update-readme.sh" $PROJECT $RELEASE_VERSION "$WORKSPACE/README.md"
 fi
@@ -89,10 +85,11 @@ fi
 
 "$SCRIPTS_DIR/update-version.sh" -m "[Jenkins release job] Preparing release $RELEASE_VERSION" $PROJECT $RELEASE_VERSION $INHERITED_VERSION
 
-if [ -f "./gradlew" ]; then
-	RELEASE_VERSION_BASIS=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-	RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
-
+if [ "$PROJECT" == hcann ]; then
+  # Commons Annotations has a mavenJava publication but no releasePrepare task.
+  MAVEN_STAGING_DIRECTORY="$PWD/target/staging-deploy/maven" ./gradlew --init-script "$SCRIPTS_DIR/stage-publications.gradle" \
+    clean publishMavenJavaPublicationToLocalStagingRepository --no-daemon --no-build-cache
+elif [ -f "./gradlew" ]; then
 	./gradlew clean releasePrepare -x test --no-scan --no-daemon --no-build-cache
 else
   	if [ "$PROJECT" == "ogm" ]; then
@@ -117,12 +114,8 @@ fi
 
 # Let's check that there are any artifacts in the [staging-dir]/maven and some documentation in [staging-dir]/documentation
 # See the "jreleaser/configuration" directory for the staging directories used by different projects:
-STAGING_ROOT_DIRECTORY=""
-if [ "$PROJECT" == "reactive" ] || [ "$PROJECT" == "models" ] || [ "$PROJECT" == "accessor" ] || [ "$PROJECT" == "migration-recipes" ]; then
-    STAGING_ROOT_DIRECTORY="build/staging-deploy"
-else
-    STAGING_ROOT_DIRECTORY="target/staging-deploy"
-fi
+source "$SCRIPTS_DIR/utils.sh"
+STAGING_ROOT_DIRECTORY=$(release_staging_directory "$PROJECT")
 
 if [ -z $(find "$STAGING_ROOT_DIRECTORY/maven" -mindepth 1 -print -quit) ]; then
   echo "$PROJECT main artifacts are missing from the staging directory. Aborting the release!"
