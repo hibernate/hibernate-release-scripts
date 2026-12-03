@@ -12,7 +12,7 @@ DESTINATION=${6:?Missing handoff directory}
 
 TAG=$(release_tag "$PROJECT" "$RELEASE_VERSION")
 git tag -a "$TAG" -m "Release $RELEASE_VERSION"
-"$SCRIPTS_DIR/update-version.sh" -m "[Jenkins release job] Preparing next development iteration" "$PROJECT" "$DEVELOPMENT_VERSION"
+"$SCRIPTS_DIR/update-version.sh" -m "[Release] Preparing next development iteration" "$PROJECT" "$DEVELOPMENT_VERSION"
 
 PUBLICATION="$DESTINATION/publication"
 mkdir -p "$PUBLICATION"

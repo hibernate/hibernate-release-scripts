@@ -42,5 +42,5 @@ p;d;
 
 if [ -n "$(git status --porcelain)" ]; then
   git add "$README"
-  git commit -m "[Jenkins release job] README.md updated by release build ${RELEASE_VERSION}"
+  git commit -m "[Release] README.md updated by release build ${RELEASE_VERSION}"
 fi
