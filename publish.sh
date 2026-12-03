@@ -42,7 +42,7 @@ while getopts 'djh-:' opt; do
     exit 0
     ;;
   j)
-    # Accepted by the original release.sh entry point. JReleaser is always used.
+    # Accepted for compatibility with existing workflow revisions.
     :
     ;;
   d)
