@@ -83,7 +83,7 @@ if [ "$PROJECT" == "orm" ] || [ "$PROJECT" == "nosql" ] || [ "$PROJECT" == "sear
 fi
 "$SCRIPTS_DIR/validate-release.sh" $PROJECT $RELEASE_VERSION
 
-"$SCRIPTS_DIR/update-version.sh" -m "[Jenkins release job] Preparing release $RELEASE_VERSION" $PROJECT $RELEASE_VERSION $INHERITED_VERSION
+"$SCRIPTS_DIR/update-version.sh" -m "[Release] Preparing release $RELEASE_VERSION" $PROJECT $RELEASE_VERSION $INHERITED_VERSION
 
 if [ "$PROJECT" == hcann ]; then
   # Commons Annotations has a mavenJava publication but no releasePrepare task.

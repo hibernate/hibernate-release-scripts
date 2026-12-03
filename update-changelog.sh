@@ -232,4 +232,4 @@ else
   sed -i "3r$changelog_update_file" "$CHANGELOG"
 fi
 git add "$CHANGELOG"
-git commit -m "[Jenkins release job] $(basename "$CHANGELOG") updated by release build ${RELEASE_VERSION}"
+git commit -m "[Release] $(basename "$CHANGELOG") updated by release build ${RELEASE_VERSION}"
