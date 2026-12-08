@@ -20,7 +20,7 @@ git commit -q --allow-empty -m Development
 export RELEASE_PUSH_SCRIPT="$scripts/push-prepared-release.sh"
 export RELEASE_PUSH_BRANCH=main RELEASE_PUSH_TAG=1.0.0
 # Execute the configured hooks: passing a literal false here once pushed during a dry run.
-for config in jreleaser jreleaser_alternative jreleaser_no_central; do
+for config in jreleaser jreleaser_no_central; do
   hook=$(sed -n "s/^        run: '\(.*RELEASE_PUSH_SCRIPT.*\)'$/\1/p" "$scripts/jreleaser/configuration/$config.yml")
   test -n "$hook"
   RELEASE_PUSH_DRY_RUN=true sh -ec "$hook"

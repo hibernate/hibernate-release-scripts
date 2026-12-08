@@ -4,33 +4,38 @@
 #     SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
 #     source "$SCRIPTS_DIR/utils.sh"
 
+# These IDs select project-specific behavior in the release scripts.
+function check_release_project() {
+  case "$1" in
+    orm|nosql|reactive|search|validator|ogm|tools|models|accessor|hcann|localcache|migration-recipes|infra-extensions|infra-theme|infra-develocity|infra-gradle-plugin) ;;
+    *) echo "ERROR: Unknown release scripts project: $1" >&2; return 1 ;;
+  esac
+}
+
 function release_tag() {
-  case "$1" in
-    orm|nosql|reactive) echo "${2%.Final}" ;;
-    *) echo "$2" ;;
-  esac
+  if [[ ${TAG_STRIP_FINAL:-false} == true ]]; then
+    echo "${1%.Final}"
+  else
+    echo "$1"
+  fi
 }
 
+# Inspect the completed build. Even Gradle projects can use either layout.
 function release_staging_directory() {
-  case "$1" in
-    reactive|models|accessor|migration-recipes) echo "build/staging-deploy" ;;
-    *) echo "target/staging-deploy" ;;
-  esac
-}
-
-function release_jreleaser_config() {
-  # The publisher uses only the configuration from the release-scripts checkout.
-  case "$1" in
-    reactive|models|accessor|migration-recipes)
-      echo "$SCRIPTS_DIR/jreleaser/configuration/jreleaser_alternative.yml"
-      ;;
-    infra-gradle-plugin)
-      echo "$SCRIPTS_DIR/jreleaser/configuration/jreleaser_no_central.yml"
-      ;;
-    *)
-      echo "$SCRIPTS_DIR/jreleaser/configuration/jreleaser.yml"
-      ;;
-  esac
+  local dir found=
+  for dir in build/staging-deploy target/staging-deploy; do
+    [[ -d "$dir" ]] || continue
+    if [[ -n "$found" ]]; then
+      echo "Ambiguous release staging: both $found and $dir exist" >&2
+      return 1
+    fi
+    found=$dir
+  done
+  if [[ -z "$found" && ${MAVEN_CENTRAL:-true} == true ]]; then
+    echo "Missing build/staging-deploy or target/staging-deploy" >&2
+    return 1
+  fi
+  echo "$found"
 }
 
 # The reader also runs in a publisher with no checked-out project files.
