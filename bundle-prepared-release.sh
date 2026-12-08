@@ -10,16 +10,16 @@ DEVELOPMENT_VERSION=${4:?Missing development version}
 BASE_SHA=${5:?Missing selected project commit}
 DESTINATION=${6:?Missing handoff directory}
 
-TAG=$(release_tag "$PROJECT" "$RELEASE_VERSION")
+TAG=$(release_tag "$RELEASE_VERSION")
 git tag -a "$TAG" -m "Release $RELEASE_VERSION"
 "$SCRIPTS_DIR/update-version.sh" -m "[Release] Preparing next development iteration" "$PROJECT" "$DEVELOPMENT_VERSION"
 
 PUBLICATION="$DESTINATION/publication"
 mkdir -p "$PUBLICATION"
 git bundle create "$DESTINATION/commits.bundle" "refs/heads/$BRANCH" "refs/tags/$TAG" "^$BASE_SHA"
-STAGING_DIRECTORY=$(release_staging_directory "$PROJECT")
+STAGING_DIRECTORY=$(release_staging_directory)
 # Plugin Portal-only releases can have no staging directory.
-if [ -d "$STAGING_DIRECTORY" ] || [ "$PROJECT" != infra-gradle-plugin ]; then
+if [[ -n "$STAGING_DIRECTORY" ]]; then
   cp -R "$STAGING_DIRECTORY/." "$PUBLICATION/"
 fi
 if [ -f build/hibernate.org/series.yml ]; then

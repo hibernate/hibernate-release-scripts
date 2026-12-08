@@ -134,7 +134,10 @@ function uploadArtifactsToCentralAndPublishToGitHub() {
   # JReleaser-based build
   source "$SCRIPTS_DIR/jreleaser-setup.sh"
 
-  local CONFIG_FILE=$(release_jreleaser_config "$PROJECT")
+  local CONFIG_FILE="$SCRIPTS_DIR/jreleaser/configuration/jreleaser.yml"
+  if [[ ${MAVEN_CENTRAL:-true} == false ]]; then
+    CONFIG_FILE="$SCRIPTS_DIR/jreleaser/configuration/jreleaser_no_central.yml"
+  fi
 
   # We are using "staged deployments" here.
   # The idea is that we first just upload the bundle do more work and then publish it.
@@ -207,13 +210,6 @@ if [ -z "$DEVELOPMENT_VERSION" ]; then
 	exit 1
 fi
 
-# Here 0 == false and 1 == true:
-REQUIRES_PUBLISHING_TO_MAVEN_CENTRAL=1
-if [ "$PROJECT" == "infra-gradle-plugin" ]; then
-  REQUIRES_PUBLISHING_TO_MAVEN_CENTRAL=0
-fi
-
-
 #--------------------------------------------
 # Environment variables
 
@@ -243,7 +239,7 @@ git config --local user.email "ci@hibernate.org"
 RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
 
 source "$SCRIPTS_DIR/utils.sh"
-TAG_NAME=$(release_tag "$PROJECT" "$RELEASE_VERSION")
+TAG_NAME=$(release_tag "$RELEASE_VERSION")
 
 # JReleaser's release hook pushes after Central staging and before GitHub publication.
 export RELEASE_PUSH_SCRIPT="$SCRIPTS_DIR/push-prepared-release.sh"
@@ -254,7 +250,7 @@ export RELEASE_PUSH_TAG="$TAG_NAME"
 export RELEASE_BASE_SHA=${RELEASE_BASE_SHA:?Missing selected project commit}
 
 uploadArtifactsToCentralAndPublishToGitHub
-if [[ "$REQUIRES_PUBLISHING_TO_MAVEN_CENTRAL" == 1 && "$DRY_RUN" == false ]]; then
+if [[ ${MAVEN_CENTRAL:-true} == true && "$DRY_RUN" == false ]]; then
   DEPLOYMENT_ID=$(currentDeploymentId)
   if ! [[ "$DEPLOYMENT_ID" =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]; then
     echo "ERROR: Expected one Maven Central deployment ID, got [$DEPLOYMENT_ID]" >&2

@@ -20,10 +20,10 @@ function fail() {
 if [ -n "$(find "$SOURCE" -type l -print -quit)" ]; then
   fail "Symbolic link in release handoff"
 fi
-if [ "$PROJECT" != infra-gradle-plugin ]; then
+if [[ ${MAVEN_CENTRAL:-true} == true ]]; then
   "$SCRIPTS_DIR/verify-staging.sh" "$PUBLICATION/maven" "$PROJECT" "$RELEASE_VERSION"
 fi
-TAG=$(release_tag "$PROJECT" "$RELEASE_VERSION")
+TAG=$(release_tag "$RELEASE_VERSION")
 git bundle verify "$SOURCE/commits.bundle"
 git -c fetch.fsckObjects=true fetch --no-tags "$SOURCE/commits.bundle" \
   "refs/heads/$BRANCH:refs/prepared/head" "refs/tags/$TAG:refs/tags/$TAG"
@@ -43,7 +43,7 @@ fi
 # Set Git's HEAD and index for JReleaser while keeping the worktree empty.
 git symbolic-ref HEAD "refs/heads/$BRANCH"
 git reset --mixed refs/prepared/head
-STAGING_DIRECTORY=$(release_staging_directory "$PROJECT")
+STAGING_DIRECTORY=target/staging-deploy
 mkdir -p "$STAGING_DIRECTORY"
 if [ -d "$PUBLICATION" ]; then
   cp -R "$PUBLICATION/." "$STAGING_DIRECTORY/"

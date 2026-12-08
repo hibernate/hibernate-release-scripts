@@ -1,5 +1,7 @@
 #!/usr/bin/env -S bash -e
 
+source "$(dirname "$(realpath "$0")")/utils.sh"
+
 PROJECT=$1
 RELEASE_VERSION=$2
 WORKSPACE=${WORKSPACE:-'.'}
@@ -21,46 +23,8 @@ if [ -z "$RELEASE_VERSION" ]; then
 	exit 1
 fi
 
-if [ "$PROJECT" == "search" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "validator" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [[ "$PROJECT" =~ ^infra-.+ ]]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "ogm" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "orm" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=".Final"
-elif [ "$PROJECT" == "nosql" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=".Final"
-elif [ "$PROJECT" == "reactive" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=".Final"
-elif [ "$PROJECT" == "hcann" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "localcache" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "tools" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "models" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "accessor" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-elif [ "$PROJECT" == "migration-recipes" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=""
-else
-  echo "ERROR: Unknown project name $PROJECT"
-  exit 1
-fi
-
-
-RELEASE_VERSION_BASIS=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-RELEASE_SUFFIX=$(echo "$RELEASE_VERSION" | sed -E 's/^[0-9]+\.[0-9]+\.[0-9]+(.*)/\1/')
-
-if [ -n "$STRIPPED_SUFFIX_FOR_TAG" -a "$RELEASE_SUFFIX" == "$STRIPPED_SUFFIX_FOR_TAG" ]; then
-  TAG_NAME=$RELEASE_VERSION_BASIS
-else
-  TAG_NAME=$RELEASE_VERSION
-fi
+check_release_project "$PROJECT"
+TAG_NAME=$(release_tag "$RELEASE_VERSION")
 
 echo "Looking up the tag $TAG_NAME on the remote..."
 FOUND_TAGS=$(git ls-remote --tags origin "refs/tags/$TAG_NAME")

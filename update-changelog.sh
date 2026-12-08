@@ -48,21 +48,9 @@ case "$PROJECT" in
     ;;
 esac
 
-STRIPPED_SUFFIX_FOR_TAG=""
-if [ "$PROJECT" == "orm" ] || [ "$PROJECT" == "nosql" ] || [ "$PROJECT" == "reactive" ]; then
-  STRIPPED_SUFFIX_FOR_TAG=".Final"
-fi
-
 RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
-RELEASE_VERSION_BASIS=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
-RELEASE_SUFFIX=$(echo "$RELEASE_VERSION" | sed -E 's/^[0-9]+\.[0-9]+\.[0-9]+(.*)/\1/')
-
-JIRA_FIX_VERSION_LABEL=""
-if [ -n "$STRIPPED_SUFFIX_FOR_TAG" -a "$RELEASE_SUFFIX" == "$STRIPPED_SUFFIX_FOR_TAG" ]; then
-  JIRA_FIX_VERSION_LABEL=$RELEASE_VERSION_BASIS
-else
-  JIRA_FIX_VERSION_LABEL=$RELEASE_VERSION
-fi
+source "$(dirname "$(realpath "$0")")/utils.sh"
+JIRA_FIX_VERSION_LABEL=$(release_tag "$RELEASE_VERSION")
 
 ########################################################################################################################
 # Fetches the JIRA version information.

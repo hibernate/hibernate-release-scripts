@@ -33,6 +33,8 @@ if [ -z "$PROJECT" ]; then
 	echo "ERROR: Project not supplied"
 	exit 1
 fi
+source "$SCRIPTS_DIR/utils.sh"
+check_release_project "$PROJECT"
 if [ -z "$RELEASE_VERSION" ]; then
 	echo "ERROR: Release version argument not supplied"
 	exit 1
@@ -112,12 +114,9 @@ else
   	 	$ADDITIONAL_OPTIONS
 fi
 
-# Let's check that there are any artifacts in the [staging-dir]/maven and some documentation in [staging-dir]/documentation
-# See the "jreleaser/configuration" directory for the staging directories used by different projects:
-source "$SCRIPTS_DIR/utils.sh"
-STAGING_ROOT_DIRECTORY=$(release_staging_directory "$PROJECT")
+STAGING_ROOT_DIRECTORY=$(release_staging_directory)
 
-if [ -z $(find "$STAGING_ROOT_DIRECTORY/maven" -mindepth 1 -print -quit) ]; then
+if [[ ${MAVEN_CENTRAL:-true} == true && -z $(find "$STAGING_ROOT_DIRECTORY/maven" -mindepth 1 -print -quit) ]]; then
   echo "$PROJECT main artifacts are missing from the staging directory. Aborting the release!"
   exit 1
 fi

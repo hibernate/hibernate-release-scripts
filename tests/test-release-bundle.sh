@@ -28,8 +28,8 @@ git init -q "$work/publisher"
 cd "$work/publisher"
 git fetch -q "$work/project" "$base"
 "$scripts/restore-prepared-release.sh" "${args[@]}" "$base" "$work/handoff" 1.0.1-SNAPSHOT
-cmp "$work/project/$stage/extra/.index" "$stage/extra/.index"
-cmp "$stage/notes.md" - <<'NOTES'
+cmp "$work/project/$stage/extra/.index" "target/staging-deploy/extra/.index"
+cmp "target/staging-deploy/notes.md" - <<'NOTES'
 staged
 
 github
