@@ -11,9 +11,10 @@ VERSION_POLICY=${4:?Missing version policy}
 RELEASE=${5:-}
 JIRA_VERSION_PROJECT=${6:-}
 current=$("$scripts/determine-current-version.sh" "$project")
-snapshot='^([0-9]+\.[0-9]+)\.[0-9]+-SNAPSHOT$'
+snapshot='^([0-9]+\.[0-9]+)\.([0-9]+)-SNAPSHOT$'
 [[ "$current" =~ $snapshot ]] || fail "Expected an x.y.z-SNAPSHOT workspace version on $BRANCH, got [$current]."
 family=${BASH_REMATCH[1]}
+patch=${BASH_REMATCH[2]}
 if [[ "$SCHEDULED" == true ]]; then
   [[ -z "$RELEASE" ]] || fail "Scheduled releases infer the release version. Omit the version input."
   # Tools follows the ORM dependency bump on Tuesdays; it can have
@@ -37,14 +38,11 @@ if [[ "$SCHEDULED" == true ]]; then
   fi
 fi
 if [[ -z "$RELEASE" ]]; then
+  if [[ ("$BRANCH" != main && "$BRANCH" != "$family") || ! "$patch" =~ ^[1-9][0-9]*$ ]]; then
+    fail "Cannot infer a release from $current on $BRANCH. Inference requires a patch snapshot on main or its matching $family branch."
+  fi
   RELEASE=$("$scripts/determine-release-version.sh" "$current")
   numeric=${RELEASE%.Final}
-  if [[ "$SCHEDULED" != true ]]; then
-    patch=${numeric##*.}
-    if [[ "$BRANCH" != "$family" || "${numeric%.*}" != "$BRANCH" || ! "$patch" =~ ^[1-9][0-9]*$ ]]; then
-      fail "Specify a release version. Only a patch release on its matching x.y branch can be inferred (branch $BRANCH, inferred $RELEASE)."
-    fi
-  fi
   if [[ "$VERSION_POLICY" == unqualified-stable ]]; then RELEASE=$numeric; fi
   echo "Inferred release version: $RELEASE" >&2
 fi

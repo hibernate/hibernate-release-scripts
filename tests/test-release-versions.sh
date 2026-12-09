@@ -41,7 +41,13 @@ expect '7.4.1 7.4.2-SNAPSHOT' orm 7.4 false unqualified-stable
 expect '7.4.0.Beta1 7.4.0-SNAPSHOT' orm main false final-stable 7.4.0.Beta1
 expect '7.4.1.Final 7.4.2-SNAPSHOT' orm 7.4 false final-stable '' HHH
 
-reject orm main false final-stable
+for scheduled in false true; do
+  expect '7.4.1.Final 7.4.2-SNAPSHOT' orm main "$scheduled" final-stable
+  TEST_CURRENT=6.1.6-SNAPSHOT expect '6.1.6 6.1.7-SNAPSHOT' theme main "$scheduled" unqualified-stable
+  TEST_CURRENT=7.4.0-SNAPSHOT reject orm main "$scheduled" final-stable
+  reject orm 7.3 "$scheduled" final-stable
+  reject orm wip/7.4 "$scheduled" final-stable
+done
 TEST_CURRENT=7.4.0-SNAPSHOT reject orm 7.4 false final-stable
 reject orm 7.4 false final-stable 7.3.1.Final
 reject orm 7.4 false final-stable 7.4.1
