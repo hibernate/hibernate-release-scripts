@@ -233,8 +233,8 @@ if [ -z "$IMPORTED_KEY" ]; then
 	exit 1
 fi
 
-git config --local user.name "Hibernate CI"
-git config --local user.email "ci@hibernate.org"
+git config --local user.name 'hibernate-publisher[bot]'
+git config --local user.email '363910665+hibernate-publisher[bot]@users.noreply.github.com'
 
 RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
 
