@@ -7,6 +7,11 @@ release:
     tagName: '{{tagName}}'
     previousTagName: '{{previousTagName}}'
     overwrite: true
+    commitAuthor:
+      name: |-
+        ${RELEASE_AUTHOR_NAME}
+      email: |-
+        ${RELEASE_AUTHOR_EMAIL}
     changelog:
       enabled: true
       formatted: ALWAYS
@@ -17,6 +22,8 @@ release:
           - 'Jenkins'
           - 'GitHub'
           - 'Hibernate CI'
+          - |-
+            ${RELEASE_AUTHOR_NAME}
           - 'dependabot[bot]'
 
 # File signing is always active
