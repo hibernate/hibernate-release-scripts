@@ -100,7 +100,7 @@ else
 
   	source "$SCRIPTS_DIR/mvn-setup.sh"
 
-  	./mvnw clean deploy \
+	run_maven clean deploy \
   		-Pdocbook,documentation-pdf,dist,perf,relocation,release \
   		-DperformRelease=true \
   		-DskipTests=true -DskipITs -Dcheckstyle.skip=true \

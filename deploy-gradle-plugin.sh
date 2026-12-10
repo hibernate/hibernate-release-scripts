@@ -17,7 +17,8 @@ if [ "$PROJECT" == "orm" ] || [ "$PROJECT" == "infra-gradle-plugin" ]; then
 fi
 
 if [ "$PROJECT" == "tools" ]; then
-  ./mvnw deploy -DpublishPlugin=true -DperformRelease=true \
+  source "$SCRIPTS_DIR/utils.sh"
+  run_maven deploy -DpublishPlugin=true -DperformRelease=true \
         -Pdocbook,documentation-pdf,dist,perf,relocation,release \
     		-DskipTests=true -DskipITs -Dcheckstyle.skip=true
 fi

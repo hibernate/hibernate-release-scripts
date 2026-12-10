@@ -4,6 +4,12 @@
 #     SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
 #     source "$SCRIPTS_DIR/utils.sh"
 
+# Older wrappers can ignore MAVEN_ARGS, and Maven 3.5.2 lacks --no-transfer-progress.
+# Batch mode routes transfer messages through this logger; keep the rest of the build at INFO.
+function run_maven() {
+  ./mvnw --batch-mode -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn "$@"
+}
+
 function require_release_identity() {
   : "${GIT_AUTHOR_NAME:?Set the release commit author name}"
   : "${GIT_AUTHOR_EMAIL:?Set the release commit author email}"
