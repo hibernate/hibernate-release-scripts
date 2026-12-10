@@ -140,10 +140,7 @@ function uploadArtifactsToCentralAndPublishToGitHub() {
   fi
 
   local release_config="$SCRIPTS_DIR/jreleaser/configuration/publish.yml"
-  yq '.release.github.commitAuthor.name = strenv(RELEASE_AUTHOR_NAME) |
-      .release.github.commitAuthor.email = strenv(RELEASE_AUTHOR_EMAIL) |
-      .release.github.changelog.hide.contributors |= (. + [strenv(RELEASE_AUTHOR_NAME)] | unique)' \
-    "$CONFIG_FILE" > "$release_config"
+  envsubst '$RELEASE_AUTHOR_NAME $RELEASE_AUTHOR_EMAIL' < "$CONFIG_FILE" > "$release_config"
 
   # We are using "staged deployments" here.
   # The idea is that we first just upload the bundle do more work and then publish it.
