@@ -10,6 +10,7 @@ DEVELOPMENT_VERSION=${4:?Missing development version}
 BASE_SHA=${5:?Missing selected project commit}
 DESTINATION=${6:?Missing handoff directory}
 
+require_release_identity
 TAG=$(release_tag "$RELEASE_VERSION")
 git tag -a "$TAG" -m "Release $RELEASE_VERSION"
 "$SCRIPTS_DIR/update-version.sh" -m "[Release] Preparing next development iteration" "$PROJECT" "$DEVELOPMENT_VERSION"

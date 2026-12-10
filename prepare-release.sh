@@ -59,8 +59,7 @@ echo "Preparing the release ..."
 
 pushd $WORKSPACE
 
-# Set up git so that we can create commits
-configure_release_author
+require_release_identity
 
 # Prepare the selected revision. Pulling here would silently change the release inputs.
 : "${RELEASE_BASE_SHA:?Missing selected project commit}"

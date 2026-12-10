@@ -6,8 +6,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git init -qb main "$work/project"
 cd "$work/project"
-git config user.name CI
-git config user.email ci@example.org
+export GIT_AUTHOR_NAME=Author GIT_AUTHOR_EMAIL=author@example.org
+export GIT_COMMITTER_NAME=Committer GIT_COMMITTER_EMAIL=committer@example.org
 touch gradlew
 echo 1.0.0-SNAPSHOT > version.txt
 git add .
@@ -24,6 +24,8 @@ printf github > github_release_notes.md
 printf general > release_notes.md
 args=(migration-recipes main 1.0.0)
 "$scripts/bundle-prepared-release.sh" "${args[@]}" 1.0.1-SNAPSHOT "$base" "$work/handoff"
+[[ $(git log -1 --format='%an <%ae> / %cn <%ce>') == "Author <author@example.org> / Committer <committer@example.org>" ]]
+[[ $(git for-each-ref --format='%(taggername) %(taggeremail)' refs/tags/1.0.0) == "Committer <committer@example.org>" ]]
 git init -q "$work/publisher"
 cd "$work/publisher"
 git fetch -q "$work/project" "$base"
