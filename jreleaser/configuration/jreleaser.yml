@@ -10,9 +10,9 @@ release:
     overwrite: true
     commitAuthor:
       name: |-
-        ${RELEASE_AUTHOR_NAME}
+        ${GIT_AUTHOR_NAME}
       email: |-
-        ${RELEASE_AUTHOR_EMAIL}
+        ${GIT_AUTHOR_EMAIL}
     changelog:
       enabled: true
       formatted: ALWAYS
@@ -24,7 +24,7 @@ release:
           - 'GitHub'
           - 'Hibernate CI'
           - |-
-            ${RELEASE_AUTHOR_NAME}
+            ${GIT_AUTHOR_NAME}
           - 'dependabot[bot]'
 
 # File signing is always active

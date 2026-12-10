@@ -140,7 +140,7 @@ function uploadArtifactsToCentralAndPublishToGitHub() {
   fi
 
   local release_config="$SCRIPTS_DIR/jreleaser/configuration/publish.yml"
-  envsubst '$RELEASE_AUTHOR_NAME $RELEASE_AUTHOR_EMAIL' < "$CONFIG_FILE" > "$release_config"
+  envsubst '$GIT_AUTHOR_NAME $GIT_AUTHOR_EMAIL' < "$CONFIG_FILE" > "$release_config"
 
   # We are using "staged deployments" here.
   # The idea is that we first just upload the bundle do more work and then publish it.
@@ -216,6 +216,9 @@ fi
 #--------------------------------------------
 # Environment variables
 
+source "$SCRIPTS_DIR/utils.sh"
+require_release_identity
+
 if [ -z "$RELEASE_GPG_PRIVATE_KEY_PATH" ]; then
   echo "ERROR: environment variable RELEASE_GPG_PRIVATE_KEY_PATH is not set"
   exit 1
@@ -236,8 +239,6 @@ if [ -z "$IMPORTED_KEY" ]; then
 	exit 1
 fi
 
-source "$SCRIPTS_DIR/utils.sh"
-configure_release_author
 
 RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
 

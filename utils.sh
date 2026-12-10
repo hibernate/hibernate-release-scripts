@@ -4,12 +4,11 @@
 #     SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
 #     source "$SCRIPTS_DIR/utils.sh"
 
-# Older callers use the historical CI identity until they supply their publisher identity.
-function configure_release_author() {
-  export RELEASE_AUTHOR_NAME="${RELEASE_AUTHOR_NAME:-Hibernate CI}"
-  export RELEASE_AUTHOR_EMAIL="${RELEASE_AUTHOR_EMAIL:-ci@hibernate.org}"
-  git config --local user.name "$RELEASE_AUTHOR_NAME"
-  git config --local user.email "$RELEASE_AUTHOR_EMAIL"
+function require_release_identity() {
+  : "${GIT_AUTHOR_NAME:?Set the release commit author name}"
+  : "${GIT_AUTHOR_EMAIL:?Set the release commit author email}"
+  : "${GIT_COMMITTER_NAME:?Set the release committer and tagger name}"
+  : "${GIT_COMMITTER_EMAIL:?Set the release committer and tagger email}"
 }
 
 # These IDs select project-specific behavior in the release scripts.

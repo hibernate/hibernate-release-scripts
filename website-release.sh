@@ -65,6 +65,9 @@ if [ -z "$RELEASE_VERSION" ]; then
 	exit 1
 fi
 
+source "$SCRIPTS_DIR/utils.sh"
+require_release_identity
+
 if [ "$PROJECT" == "search" ]; then
   PROJECT_MESSAGE_PREFIX='[HSEARCH] '
 elif [ "$PROJECT" == "validator" ]; then
@@ -109,8 +112,6 @@ fi
 cat >> $RELEASE_FILE_NAME <<EOF
 date: ${RELEASE_DATE}
 EOF
-source "$SCRIPTS_DIR/utils.sh"
-configure_release_author
 git add $RELEASE_FILE_NAME
 git commit -m "${PROJECT_MESSAGE_PREFIX}${RELEASE_VERSION}"
 
