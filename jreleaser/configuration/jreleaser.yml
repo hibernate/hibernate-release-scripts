@@ -8,9 +8,6 @@ release:
     tagName: '{{tagName}}'
     previousTagName: '{{previousTagName}}'
     overwrite: true
-    commitAuthor:
-      name: 'hibernate-publisher[bot]'
-      email: '363910665+hibernate-publisher[bot]@users.noreply.github.com'
     changelog:
       enabled: true
       formatted: ALWAYS
@@ -21,7 +18,6 @@ release:
           - 'Jenkins'
           - 'GitHub'
           - 'Hibernate CI'
-          - 'hibernate-publisher[bot]'
           - 'dependabot[bot]'
 
 # File signing is always active

@@ -139,6 +139,12 @@ function uploadArtifactsToCentralAndPublishToGitHub() {
     CONFIG_FILE="$SCRIPTS_DIR/jreleaser/configuration/jreleaser_no_central.yml"
   fi
 
+  local release_config="$SCRIPTS_DIR/jreleaser/configuration/publish.yml"
+  yq '.release.github.commitAuthor.name = strenv(RELEASE_AUTHOR_NAME) |
+      .release.github.commitAuthor.email = strenv(RELEASE_AUTHOR_EMAIL) |
+      .release.github.changelog.hide.contributors |= (. + [strenv(RELEASE_AUTHOR_NAME)] | unique)' \
+    "$CONFIG_FILE" > "$release_config"
+
   # We are using "staged deployments" here.
   # The idea is that we first just upload the bundle do more work and then publish it.
   # The stages are controlled by the `JRELEASER_MAVENCENTRAL_STAGE` parameter.
@@ -186,7 +192,7 @@ function uploadArtifactsToCentralAndPublishToGitHub() {
   JRELEASER_MAVENCENTRAL_STAGE="UPLOAD" "$SCRIPTS_DIR/jreleaser/bin/jreleaser" full-release \
       -Djreleaser.project.version="$RELEASE_VERSION" \
       "-Djreleaser.project.java.group.id=${RELEASE_GROUP_ID:?Missing project group ID}" \
-      --config-file "$CONFIG_FILE" \
+      --config-file "$release_config" \
       --basedir "$(realpath "$WORKSPACE")" \
       -PreleaseVersionFamily="$RELEASE_VERSION_FAMILY" -PreleaseVersion="$RELEASE_VERSION"  \
       -PnotesContent="$NOTES_CONTENT" -PtagName="$TAG_NAME" -PpreviousTagName="$PREVIOUS_TAG_NAME"
@@ -233,12 +239,11 @@ if [ -z "$IMPORTED_KEY" ]; then
 	exit 1
 fi
 
-git config --local user.name 'hibernate-publisher[bot]'
-git config --local user.email '363910665+hibernate-publisher[bot]@users.noreply.github.com'
+source "$SCRIPTS_DIR/utils.sh"
+configure_release_author
 
 RELEASE_VERSION_FAMILY=$(echo "$RELEASE_VERSION" | sed -E 's/^([0-9]+\.[0-9]+).*/\1/')
 
-source "$SCRIPTS_DIR/utils.sh"
 TAG_NAME=$(release_tag "$RELEASE_VERSION")
 
 # JReleaser's release hook pushes after Central staging and before GitHub publication.
