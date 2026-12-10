@@ -85,13 +85,13 @@ case "$version_file" in
 	source "$SCRIPTS_DIR/mvn-setup.sh"
 
 	if [ -f bom/pom.xml ] && [ "$PROJECT" == "ogm" ]; then
-		./mvnw -Prelocation versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false -f bom/pom.xml
+		run_maven -Prelocation versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false -f bom/pom.xml
 	elif [ -z "$VERSION_INHERITED" ]; then
-		./mvnw -Prelocation versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false
+		run_maven -Prelocation versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false
 	else
 			# Version inherited from parent
-			./mvnw -Prelocation versions:update-parent -DparentVersion="[1.0, $NEW_VERSION]" -DgenerateBackupPoms=false -DallowSnapshots=true
-			./mvnw -Prelocation -N versions:update-child-modules -DgenerateBackupPoms=false
+			run_maven -Prelocation versions:update-parent -DparentVersion="[1.0, $NEW_VERSION]" -DgenerateBackupPoms=false -DallowSnapshots=true
+			run_maven -Prelocation -N versions:update-child-modules -DgenerateBackupPoms=false
 	fi
     ;;
 esac

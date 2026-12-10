@@ -25,7 +25,8 @@ if [ -f ./gradlew ]; then
   MAVEN_STAGING_DIRECTORY="$SNAPSHOT_STAGING_DIRECTORY" ./gradlew --init-script "$SCRIPTS_DIR/stage-publications.gradle" clean publishAllPublicationsToLocalStagingRepository \
     -x test --no-scan --no-daemon --no-build-cache --stacktrace
 elif [ -f ./mvnw ]; then
-  ./mvnw "-Dcentral.snapshots.repo.url=file://$SNAPSHOT_STAGING_DIRECTORY" \
+  source "$SCRIPTS_DIR/utils.sh"
+  run_maven "-Dcentral.snapshots.repo.url=file://$SNAPSHOT_STAGING_DIRECTORY" \
     -Pci-build -DskipTests=true -DskipITs clean deploy
 else
   echo "ERROR: No Gradle or Maven wrapper found in $PWD for $PROJECT" >&2
