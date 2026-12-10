@@ -60,8 +60,8 @@ echo "Preparing the release ..."
 pushd $WORKSPACE
 
 # Set up git so that we can create commits
-git config --local user.name "Hibernate CI"
-git config --local user.email "ci@hibernate.org"
+git config --local user.name 'hibernate-publisher[bot]'
+git config --local user.email '363910665+hibernate-publisher[bot]@users.noreply.github.com'
 
 # Prepare the selected revision. Pulling here would silently change the release inputs.
 : "${RELEASE_BASE_SHA:?Missing selected project commit}"

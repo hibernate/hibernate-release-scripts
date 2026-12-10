@@ -38,8 +38,11 @@ else
 fi
 
 
-# The release email is stable across projects even when the CI display name changes.
-LAST_RELEASE_COMMIT=$(git log --max-count=1 --author='<ci@hibernate\.org>' --format='%H')
+# Include releases made before the switch to the publisher GitHub App.
+LAST_RELEASE_COMMIT=$(git log --max-count=1 --fixed-strings \
+  --author='<ci@hibernate.org>' \
+  --author='<363910665+hibernate-publisher[bot]@users.noreply.github.com>' \
+  --format='%H')
 log "Last release-related commit: ${LAST_RELEASE_COMMIT}."
 if [ -z "$LAST_RELEASE_COMMIT" ]
 then
