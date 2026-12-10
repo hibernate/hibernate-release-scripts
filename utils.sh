@@ -4,6 +4,14 @@
 #     SCRIPTS_DIR="$(readlink -f ${BASH_SOURCE[0]} | xargs dirname)"
 #     source "$SCRIPTS_DIR/utils.sh"
 
+# Older callers use the historical CI identity until they supply their publisher identity.
+function configure_release_author() {
+  export RELEASE_AUTHOR_NAME="${RELEASE_AUTHOR_NAME:-Hibernate CI}"
+  export RELEASE_AUTHOR_EMAIL="${RELEASE_AUTHOR_EMAIL:-ci@hibernate.org}"
+  git config --local user.name "$RELEASE_AUTHOR_NAME"
+  git config --local user.email "$RELEASE_AUTHOR_EMAIL"
+}
+
 # These IDs select project-specific behavior in the release scripts.
 function check_release_project() {
   case "$1" in

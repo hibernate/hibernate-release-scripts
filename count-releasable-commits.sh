@@ -41,7 +41,7 @@ fi
 # Include releases made before the switch to the publisher GitHub App.
 LAST_RELEASE_COMMIT=$(git log --max-count=1 --fixed-strings \
   --author='<ci@hibernate.org>' \
-  --author='<363910665+hibernate-publisher[bot]@users.noreply.github.com>' \
+  --author="<${RELEASE_AUTHOR_EMAIL:-ci@hibernate.org}>" \
   --format='%H')
 log "Last release-related commit: ${LAST_RELEASE_COMMIT}."
 if [ -z "$LAST_RELEASE_COMMIT" ]

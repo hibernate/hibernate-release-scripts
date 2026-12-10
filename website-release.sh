@@ -109,8 +109,8 @@ fi
 cat >> $RELEASE_FILE_NAME <<EOF
 date: ${RELEASE_DATE}
 EOF
-git config user.email '363910665+hibernate-publisher[bot]@users.noreply.github.com'
-git config user.name 'hibernate-publisher[bot]'
+source "$SCRIPTS_DIR/utils.sh"
+configure_release_author
 git add $RELEASE_FILE_NAME
 git commit -m "${PROJECT_MESSAGE_PREFIX}${RELEASE_VERSION}"
 
