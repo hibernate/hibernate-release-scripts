@@ -26,7 +26,12 @@ if [ -f ./gradlew ]; then
     -x test --no-scan --no-daemon --no-build-cache --stacktrace
 elif [ -f ./mvnw ]; then
   source "$SCRIPTS_DIR/utils.sh"
-  run_maven "-Dcentral.snapshots.repo.url=file://$SNAPSHOT_STAGING_DIRECTORY" \
+  snapshot_args=()
+  if [[ "$PROJECT" == validator ]]; then
+    # Validator attaches Javadoc only for releases by default. The snapshot uploader also requires it.
+    snapshot_args+=(-Djavadoc.generate.jar.phase=prepare-package)
+  fi
+  run_maven "${snapshot_args[@]}" "-Dcentral.snapshots.repo.url=file://$SNAPSHOT_STAGING_DIRECTORY" \
     -Pci-build -DskipTests=true -DskipITs clean deploy
 else
   echo "ERROR: No Gradle or Maven wrapper found in $PWD for $PROJECT" >&2
